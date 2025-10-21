@@ -1,0 +1,35 @@
+int a = 1;
+String b = "Hello";
+bool c = true;
+bool d = false;
+double e = 3.14; 
+
+var f = 1;
+var g = "Hello";
+var h = true;
+var i = false;
+var j = 3.14;
+
+const k = 1;
+const l = "Hello";
+const m = true;
+const n = false;
+const o = 3.14;
+
+final p = 1;
+final q = "Hello";
+final r = true;
+final s = false;
+final t = 3.14;
+
+const int u = 1;
+const String v = "Hello";
+const bool w = true;
+const bool x = false;
+const double y = 3.14;
+
+final int z = 1;
+final String aa = "Hello";
+final bool ab = true;
+final bool ac = false;
+final double ad = 3.14;

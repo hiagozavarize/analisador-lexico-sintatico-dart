@@ -1,0 +1,4332 @@
+Terminals unused in grammar
+
+   T_SHL
+   T_SHR
+   T_USHR
+   T_COLON
+   T_BREAK
+   T_CONTINUE
+   T_SWITCH
+   T_CASE
+   T_DEFAULT
+   T_TRY
+   T_CATCH
+   T_FINALLY
+   T_READLINE
+   T_NULL
+   T_ABSTRACT
+   T_AS
+   T_ASSERT
+   T_ASYNC
+   T_AWAIT
+   T_BASE
+   T_LIST
+   T_MAP
+   T_NEW
+   T_THIS
+   T_SUPER
+   T_EXTENDS
+   T_IMPLEMENTS
+   T_GET
+   T_SET
+   T_STATIC
+   T_LIBRARY
+   T_IMPORT
+   T_IS
+   T_IN
+   UPLUS
+   UMINUS
+
+
+Rules useless in parser due to conflicts
+
+   52 return_type: basic_type
+
+
+State 27 conflicts: 1 shift/reduce
+State 34 conflicts: 20 reduce/reduce
+State 35 conflicts: 20 reduce/reduce
+State 36 conflicts: 20 reduce/reduce
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: decl_list
+
+    2 decl_list: /* empty */
+    3          | decl_list decl
+
+    4 decl: var_decl
+    5     | func_decl
+    6     | class_decl
+    7     | loop_decl
+    8     | array_decl
+    9     | conditional_decl
+   10     | stmt
+
+   11 var_decl: basic_type IDENTIFIER T_SEMICOLON
+   12         | basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON
+   13         | var_mod_with_type basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON
+   14         | var_mod_without_type IDENTIFIER T_ASSIGN expr T_SEMICOLON
+
+   15 var_mod_with_type: T_CONST
+   16                  | T_FINAL
+
+   17 var_mod_without_type: T_VAR
+
+   18 basic_type: T_INT
+   19           | T_DOUBLE
+   20           | T_BOOL
+   21           | T_STRING
+
+   22 expr: INT_NUMBER
+   23     | D_NUMBER
+   24     | IDENTIFIER
+   25     | STRING_LITERAL
+   26     | T_TRUE
+   27     | T_FALSE
+   28     | expr T_PLUS expr
+   29     | expr T_MINUS expr
+   30     | expr T_MUL expr
+   31     | expr T_DIV expr
+   32     | expr T_MOD expr
+   33     | expr T_INT_DIV expr
+   34     | expr T_DOT IDENTIFIER
+   35     | expr T_LBRACK expr T_RBRACK
+   36     | expr T_EQ expr
+   37     | expr T_NEQ expr
+   38     | expr T_LE expr
+   39     | expr T_GE expr
+   40     | expr T_LT expr
+   41     | expr T_GT expr
+   42     | expr T_AND expr
+   43     | expr T_OR expr
+   44     | T_NOT expr
+   45     | T_LPAREN expr T_RPAREN
+   46     | IDENTIFIER T_INC
+   47     | IDENTIFIER T_DEC
+   48     | T_INC IDENTIFIER
+   49     | T_DEC IDENTIFIER
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list T_RPAREN T_LBRACE stmt_list T_RBRACE
+   51          | basic_type IDENTIFIER T_LPAREN param_list T_RPAREN T_ARROW expr T_SEMICOLON
+
+   52 return_type: basic_type
+   53            | T_VOID
+
+   54 param_list: /* empty */
+   55           | param_list_non_empty
+
+   56 param_list_non_empty: basic_type IDENTIFIER
+   57                     | basic_type IDENTIFIER T_QMARK
+   58                     | param_list_non_empty T_COMMA basic_type IDENTIFIER
+   59                     | param_list_non_empty T_COMMA basic_type IDENTIFIER T_QMARK
+
+   60 stmt_list: /* empty */
+   61          | stmt_list stmt
+
+   62 stmt: assignment_stmt
+   63     | expression_stmt
+   64     | loop_decl
+   65     | conditional_decl
+   66     | array_decl
+   67     | T_PRINT T_LPAREN expr T_RPAREN T_SEMICOLON
+   68     | return_stmt
+   69     | T_LBRACE stmt_list T_RBRACE
+
+   70 assignment_stmt: IDENTIFIER T_ASSIGN expr T_SEMICOLON
+   71                | IDENTIFIER T_ADD_ASSIGN expr T_SEMICOLON
+   72                | IDENTIFIER T_SUB_ASSIGN expr T_SEMICOLON
+   73                | IDENTIFIER T_MUL_ASSIGN expr T_SEMICOLON
+   74                | IDENTIFIER T_DIV_ASSIGN expr T_SEMICOLON
+
+   75 expression_stmt: IDENTIFIER T_INC T_SEMICOLON
+   76                | IDENTIFIER T_DEC T_SEMICOLON
+   77                | T_INC IDENTIFIER T_SEMICOLON
+   78                | T_DEC IDENTIFIER T_SEMICOLON
+
+   79 return_stmt: T_RETURN expr T_SEMICOLON
+   80            | T_RETURN T_SEMICOLON
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+   82          | T_WHILE T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+   83          | T_DO T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON
+
+   84 for_init: basic_type IDENTIFIER T_ASSIGN expr
+   85         | IDENTIFIER T_ASSIGN expr
+
+   86 for_cond: expr T_LT expr
+   87         | expr T_GT expr
+   88         | expr T_LE expr
+   89         | expr T_GE expr
+   90         | expr T_EQ expr
+   91         | expr T_NEQ expr
+
+   92 for_iter: IDENTIFIER T_INC
+   93         | IDENTIFIER T_DEC
+   94         | T_INC IDENTIFIER
+   95         | T_DEC IDENTIFIER
+
+   96 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+   97                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+  100           | var_mod_with_type basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+  101 array_elements: /* empty */
+  102               | expr
+  103               | array_elements T_COMMA expr
+
+  104 class_decl: T_CLASS IDENTIFIER T_LBRACE class_body T_RBRACE
+
+  105 class_body: /* empty */
+  106           | class_body class_member
+
+  107 class_member: var_decl
+  108             | func_decl
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+error (256)
+IDENTIFIER (258) 11 12 13 14 24 34 46 47 48 49 50 51 56 57 58 59 70
+    71 72 73 74 75 76 77 78 84 85 92 93 94 95 99 100 104
+D_NUMBER (259) 23
+INT_NUMBER (260) 22
+STRING_LITERAL (261) 25
+T_PLUS (262) 28
+T_MINUS (263) 29
+T_MUL (264) 30
+T_DIV (265) 31
+T_MOD (266) 32
+T_INT_DIV (267) 33
+T_ASSIGN (268) 12 13 14 70 84 85 99 100
+T_NOT (269) 44
+T_EQ (270) 36 90
+T_NEQ (271) 37 91
+T_LT (272) 40 86
+T_GT (273) 41 87
+T_LE (274) 38 88
+T_GE (275) 39 89
+T_AND (276) 42
+T_OR (277) 43
+T_SHL (278)
+T_SHR (279)
+T_USHR (280)
+T_INC (281) 46 48 75 77 92 94
+T_DEC (282) 47 49 76 78 93 95
+T_ADD_ASSIGN (283) 71
+T_SUB_ASSIGN (284) 72
+T_MUL_ASSIGN (285) 73
+T_DIV_ASSIGN (286) 74
+T_SEMICOLON (287) 11 12 13 14 51 67 70 71 72 73 74 75 76 77 78 79 80
+    81 83 99 100
+T_COMMA (288) 58 59 103
+T_DOT (289) 34
+T_COLON (290)
+T_LPAREN (291) 45 50 51 67 81 82 83 96 97 98
+T_RPAREN (292) 45 50 51 67 81 82 83 96 97 98
+T_LBRACE (293) 50 69 81 82 83 96 97 98 104
+T_RBRACE (294) 50 69 81 82 83 96 97 98 104
+T_LBRACK (295) 35 99 100
+T_RBRACK (296) 35 99 100
+T_INT (297) 18
+T_DOUBLE (298) 19
+T_STRING (299) 21
+T_BOOL (300) 20
+T_VOID (301) 53
+T_VAR (302) 17
+T_CONST (303) 15
+T_FINAL (304) 16
+T_CLASS (305) 104
+T_IF (306) 96 97 98
+T_ELSE (307) 97 98
+T_FOR (308) 81
+T_WHILE (309) 82 83
+T_DO (310) 83
+T_RETURN (311) 79 80
+T_BREAK (312)
+T_CONTINUE (313)
+T_SWITCH (314)
+T_CASE (315)
+T_DEFAULT (316)
+T_TRY (317)
+T_CATCH (318)
+T_FINALLY (319)
+T_PRINT (320) 67
+T_READLINE (321)
+T_TRUE (322) 26
+T_FALSE (323) 27
+T_NULL (324)
+T_ABSTRACT (325)
+T_AS (326)
+T_ASSERT (327)
+T_ASYNC (328)
+T_AWAIT (329)
+T_BASE (330)
+T_LIST (331)
+T_MAP (332)
+T_NEW (333)
+T_THIS (334)
+T_SUPER (335)
+T_EXTENDS (336)
+T_IMPLEMENTS (337)
+T_GET (338)
+T_SET (339)
+T_STATIC (340)
+T_LIBRARY (341)
+T_IMPORT (342)
+T_IS (343)
+T_IN (344)
+T_QMARK (345) 57 59
+T_ARROW (346) 51
+UPLUS (347)
+UMINUS (348)
+LOWER_THAN_ELSE (349)
+
+
+Nonterminals, with rules where they appear
+
+$accept (95)
+    on left: 0
+program (96)
+    on left: 1, on right: 0
+decl_list (97)
+    on left: 2 3, on right: 1 3
+decl (98)
+    on left: 4 5 6 7 8 9 10, on right: 3
+var_decl (99)
+    on left: 11 12 13 14, on right: 4 107
+var_mod_with_type (100)
+    on left: 15 16, on right: 13 100
+var_mod_without_type (101)
+    on left: 17, on right: 14 99
+basic_type (102)
+    on left: 18 19 20 21, on right: 11 12 13 51 52 56 57 58 59 84 100
+expr (103)
+    on left: 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39
+    40 41 42 43 44 45 46 47 48 49, on right: 12 13 14 28 29 30 31 32
+    33 34 35 36 37 38 39 40 41 42 43 44 45 51 67 70 71 72 73 74 79
+    82 83 84 85 86 87 88 89 90 91 96 97 98 102 103
+func_decl (104)
+    on left: 50 51, on right: 5 108
+return_type (105)
+    on left: 52 53, on right: 50
+param_list (106)
+    on left: 54 55, on right: 50 51
+param_list_non_empty (107)
+    on left: 56 57 58 59, on right: 55 58 59
+stmt_list (108)
+    on left: 60 61, on right: 50 61 69 81 82 83 96 97 98
+stmt (109)
+    on left: 62 63 64 65 66 67 68 69, on right: 10 61
+assignment_stmt (110)
+    on left: 70 71 72 73 74, on right: 62
+expression_stmt (111)
+    on left: 75 76 77 78, on right: 63
+return_stmt (112)
+    on left: 79 80, on right: 68
+loop_decl (113)
+    on left: 81 82 83, on right: 7 64
+for_init (114)
+    on left: 84 85, on right: 81
+for_cond (115)
+    on left: 86 87 88 89 90 91, on right: 81
+for_iter (116)
+    on left: 92 93 94 95, on right: 81
+conditional_decl (117)
+    on left: 96 97 98, on right: 9 65 98
+array_decl (118)
+    on left: 99 100, on right: 8 66
+array_elements (119)
+    on left: 101 102 103, on right: 99 100 103
+class_decl (120)
+    on left: 104, on right: 6
+class_body (121)
+    on left: 105 106, on right: 104 106
+class_member (122)
+    on left: 107 108, on right: 106
+
+
+state 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 2 (decl_list)
+
+    program    go to state 1
+    decl_list  go to state 2
+
+
+state 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 3
+
+
+state 2
+
+    1 program: decl_list .
+    3 decl_list: decl_list . decl
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_INT       shift, and go to state 8
+    T_DOUBLE    shift, and go to state 9
+    T_STRING    shift, and go to state 10
+    T_BOOL      shift, and go to state 11
+    T_VOID      shift, and go to state 12
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_CLASS     shift, and go to state 16
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    $default  reduce using rule 1 (program)
+
+    decl                  go to state 23
+    var_decl              go to state 24
+    var_mod_with_type     go to state 25
+    var_mod_without_type  go to state 26
+    basic_type            go to state 27
+    func_decl             go to state 28
+    return_type           go to state 29
+    stmt                  go to state 30
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 34
+    conditional_decl      go to state 35
+    array_decl            go to state 36
+    class_decl            go to state 37
+
+
+state 3
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 4
+
+   70 assignment_stmt: IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+   71                | IDENTIFIER . T_ADD_ASSIGN expr T_SEMICOLON
+   72                | IDENTIFIER . T_SUB_ASSIGN expr T_SEMICOLON
+   73                | IDENTIFIER . T_MUL_ASSIGN expr T_SEMICOLON
+   74                | IDENTIFIER . T_DIV_ASSIGN expr T_SEMICOLON
+   75 expression_stmt: IDENTIFIER . T_INC T_SEMICOLON
+   76                | IDENTIFIER . T_DEC T_SEMICOLON
+
+    T_ASSIGN      shift, and go to state 38
+    T_INC         shift, and go to state 39
+    T_DEC         shift, and go to state 40
+    T_ADD_ASSIGN  shift, and go to state 41
+    T_SUB_ASSIGN  shift, and go to state 42
+    T_MUL_ASSIGN  shift, and go to state 43
+    T_DIV_ASSIGN  shift, and go to state 44
+
+
+state 5
+
+   77 expression_stmt: T_INC . IDENTIFIER T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 45
+
+
+state 6
+
+   78 expression_stmt: T_DEC . IDENTIFIER T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 46
+
+
+state 7
+
+   69 stmt: T_LBRACE . stmt_list T_RBRACE
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 47
+
+
+state 8
+
+   18 basic_type: T_INT .
+
+    $default  reduce using rule 18 (basic_type)
+
+
+state 9
+
+   19 basic_type: T_DOUBLE .
+
+    $default  reduce using rule 19 (basic_type)
+
+
+state 10
+
+   21 basic_type: T_STRING .
+
+    $default  reduce using rule 21 (basic_type)
+
+
+state 11
+
+   20 basic_type: T_BOOL .
+
+    $default  reduce using rule 20 (basic_type)
+
+
+state 12
+
+   53 return_type: T_VOID .
+
+    $default  reduce using rule 53 (return_type)
+
+
+state 13
+
+   17 var_mod_without_type: T_VAR .
+
+    $default  reduce using rule 17 (var_mod_without_type)
+
+
+state 14
+
+   15 var_mod_with_type: T_CONST .
+
+    $default  reduce using rule 15 (var_mod_with_type)
+
+
+state 15
+
+   16 var_mod_with_type: T_FINAL .
+
+    $default  reduce using rule 16 (var_mod_with_type)
+
+
+state 16
+
+  104 class_decl: T_CLASS . IDENTIFIER T_LBRACE class_body T_RBRACE
+
+    IDENTIFIER  shift, and go to state 48
+
+
+state 17
+
+   96 conditional_decl: T_IF . T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+   97                 | T_IF . T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF . T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl
+
+    T_LPAREN  shift, and go to state 49
+
+
+state 18
+
+   81 loop_decl: T_FOR . T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_LPAREN  shift, and go to state 50
+
+
+state 19
+
+   82 loop_decl: T_WHILE . T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_LPAREN  shift, and go to state 51
+
+
+state 20
+
+   83 loop_decl: T_DO . T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    T_LBRACE  shift, and go to state 52
+
+
+state 21
+
+   79 return_stmt: T_RETURN . expr T_SEMICOLON
+   80            | T_RETURN . T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_SEMICOLON     shift, and go to state 60
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 64
+
+
+state 22
+
+   67 stmt: T_PRINT . T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    T_LPAREN  shift, and go to state 65
+
+
+state 23
+
+    3 decl_list: decl_list decl .
+
+    $default  reduce using rule 3 (decl_list)
+
+
+state 24
+
+    4 decl: var_decl .
+
+    $default  reduce using rule 4 (decl)
+
+
+state 25
+
+   13 var_decl: var_mod_with_type . basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON
+  100 array_decl: var_mod_with_type . basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    basic_type  go to state 66
+
+
+state 26
+
+   14 var_decl: var_mod_without_type . IDENTIFIER T_ASSIGN expr T_SEMICOLON
+   99 array_decl: var_mod_without_type . IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 67
+
+
+state 27
+
+   11 var_decl: basic_type . IDENTIFIER T_SEMICOLON
+   12         | basic_type . IDENTIFIER T_ASSIGN expr T_SEMICOLON
+   51 func_decl: basic_type . IDENTIFIER T_LPAREN param_list T_RPAREN T_ARROW expr T_SEMICOLON
+   52 return_type: basic_type .
+
+    IDENTIFIER  shift, and go to state 68
+
+    IDENTIFIER  [reduce using rule 52 (return_type)]
+
+
+state 28
+
+    5 decl: func_decl .
+
+    $default  reduce using rule 5 (decl)
+
+
+state 29
+
+   50 func_decl: return_type . IDENTIFIER T_LPAREN param_list T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    IDENTIFIER  shift, and go to state 69
+
+
+state 30
+
+   10 decl: stmt .
+
+    $default  reduce using rule 10 (decl)
+
+
+state 31
+
+   62 stmt: assignment_stmt .
+
+    $default  reduce using rule 62 (stmt)
+
+
+state 32
+
+   63 stmt: expression_stmt .
+
+    $default  reduce using rule 63 (stmt)
+
+
+state 33
+
+   68 stmt: return_stmt .
+
+    $default  reduce using rule 68 (stmt)
+
+
+state 34
+
+    7 decl: loop_decl .
+   64 stmt: loop_decl .
+
+    $end        reduce using rule 7 (decl)
+    $end        [reduce using rule 64 (stmt)]
+    IDENTIFIER  reduce using rule 7 (decl)
+    IDENTIFIER  [reduce using rule 64 (stmt)]
+    T_INC       reduce using rule 7 (decl)
+    T_INC       [reduce using rule 64 (stmt)]
+    T_DEC       reduce using rule 7 (decl)
+    T_DEC       [reduce using rule 64 (stmt)]
+    T_LBRACE    reduce using rule 7 (decl)
+    T_LBRACE    [reduce using rule 64 (stmt)]
+    T_INT       reduce using rule 7 (decl)
+    T_INT       [reduce using rule 64 (stmt)]
+    T_DOUBLE    reduce using rule 7 (decl)
+    T_DOUBLE    [reduce using rule 64 (stmt)]
+    T_STRING    reduce using rule 7 (decl)
+    T_STRING    [reduce using rule 64 (stmt)]
+    T_BOOL      reduce using rule 7 (decl)
+    T_BOOL      [reduce using rule 64 (stmt)]
+    T_VOID      reduce using rule 7 (decl)
+    T_VOID      [reduce using rule 64 (stmt)]
+    T_VAR       reduce using rule 7 (decl)
+    T_VAR       [reduce using rule 64 (stmt)]
+    T_CONST     reduce using rule 7 (decl)
+    T_CONST     [reduce using rule 64 (stmt)]
+    T_FINAL     reduce using rule 7 (decl)
+    T_FINAL     [reduce using rule 64 (stmt)]
+    T_CLASS     reduce using rule 7 (decl)
+    T_CLASS     [reduce using rule 64 (stmt)]
+    T_IF        reduce using rule 7 (decl)
+    T_IF        [reduce using rule 64 (stmt)]
+    T_FOR       reduce using rule 7 (decl)
+    T_FOR       [reduce using rule 64 (stmt)]
+    T_WHILE     reduce using rule 7 (decl)
+    T_WHILE     [reduce using rule 64 (stmt)]
+    T_DO        reduce using rule 7 (decl)
+    T_DO        [reduce using rule 64 (stmt)]
+    T_RETURN    reduce using rule 7 (decl)
+    T_RETURN    [reduce using rule 64 (stmt)]
+    T_PRINT     reduce using rule 7 (decl)
+    T_PRINT     [reduce using rule 64 (stmt)]
+    $default    reduce using rule 7 (decl)
+
+
+state 35
+
+    9 decl: conditional_decl .
+   65 stmt: conditional_decl .
+
+    $end        reduce using rule 9 (decl)
+    $end        [reduce using rule 65 (stmt)]
+    IDENTIFIER  reduce using rule 9 (decl)
+    IDENTIFIER  [reduce using rule 65 (stmt)]
+    T_INC       reduce using rule 9 (decl)
+    T_INC       [reduce using rule 65 (stmt)]
+    T_DEC       reduce using rule 9 (decl)
+    T_DEC       [reduce using rule 65 (stmt)]
+    T_LBRACE    reduce using rule 9 (decl)
+    T_LBRACE    [reduce using rule 65 (stmt)]
+    T_INT       reduce using rule 9 (decl)
+    T_INT       [reduce using rule 65 (stmt)]
+    T_DOUBLE    reduce using rule 9 (decl)
+    T_DOUBLE    [reduce using rule 65 (stmt)]
+    T_STRING    reduce using rule 9 (decl)
+    T_STRING    [reduce using rule 65 (stmt)]
+    T_BOOL      reduce using rule 9 (decl)
+    T_BOOL      [reduce using rule 65 (stmt)]
+    T_VOID      reduce using rule 9 (decl)
+    T_VOID      [reduce using rule 65 (stmt)]
+    T_VAR       reduce using rule 9 (decl)
+    T_VAR       [reduce using rule 65 (stmt)]
+    T_CONST     reduce using rule 9 (decl)
+    T_CONST     [reduce using rule 65 (stmt)]
+    T_FINAL     reduce using rule 9 (decl)
+    T_FINAL     [reduce using rule 65 (stmt)]
+    T_CLASS     reduce using rule 9 (decl)
+    T_CLASS     [reduce using rule 65 (stmt)]
+    T_IF        reduce using rule 9 (decl)
+    T_IF        [reduce using rule 65 (stmt)]
+    T_FOR       reduce using rule 9 (decl)
+    T_FOR       [reduce using rule 65 (stmt)]
+    T_WHILE     reduce using rule 9 (decl)
+    T_WHILE     [reduce using rule 65 (stmt)]
+    T_DO        reduce using rule 9 (decl)
+    T_DO        [reduce using rule 65 (stmt)]
+    T_RETURN    reduce using rule 9 (decl)
+    T_RETURN    [reduce using rule 65 (stmt)]
+    T_PRINT     reduce using rule 9 (decl)
+    T_PRINT     [reduce using rule 65 (stmt)]
+    $default    reduce using rule 9 (decl)
+
+
+state 36
+
+    8 decl: array_decl .
+   66 stmt: array_decl .
+
+    $end        reduce using rule 8 (decl)
+    $end        [reduce using rule 66 (stmt)]
+    IDENTIFIER  reduce using rule 8 (decl)
+    IDENTIFIER  [reduce using rule 66 (stmt)]
+    T_INC       reduce using rule 8 (decl)
+    T_INC       [reduce using rule 66 (stmt)]
+    T_DEC       reduce using rule 8 (decl)
+    T_DEC       [reduce using rule 66 (stmt)]
+    T_LBRACE    reduce using rule 8 (decl)
+    T_LBRACE    [reduce using rule 66 (stmt)]
+    T_INT       reduce using rule 8 (decl)
+    T_INT       [reduce using rule 66 (stmt)]
+    T_DOUBLE    reduce using rule 8 (decl)
+    T_DOUBLE    [reduce using rule 66 (stmt)]
+    T_STRING    reduce using rule 8 (decl)
+    T_STRING    [reduce using rule 66 (stmt)]
+    T_BOOL      reduce using rule 8 (decl)
+    T_BOOL      [reduce using rule 66 (stmt)]
+    T_VOID      reduce using rule 8 (decl)
+    T_VOID      [reduce using rule 66 (stmt)]
+    T_VAR       reduce using rule 8 (decl)
+    T_VAR       [reduce using rule 66 (stmt)]
+    T_CONST     reduce using rule 8 (decl)
+    T_CONST     [reduce using rule 66 (stmt)]
+    T_FINAL     reduce using rule 8 (decl)
+    T_FINAL     [reduce using rule 66 (stmt)]
+    T_CLASS     reduce using rule 8 (decl)
+    T_CLASS     [reduce using rule 66 (stmt)]
+    T_IF        reduce using rule 8 (decl)
+    T_IF        [reduce using rule 66 (stmt)]
+    T_FOR       reduce using rule 8 (decl)
+    T_FOR       [reduce using rule 66 (stmt)]
+    T_WHILE     reduce using rule 8 (decl)
+    T_WHILE     [reduce using rule 66 (stmt)]
+    T_DO        reduce using rule 8 (decl)
+    T_DO        [reduce using rule 66 (stmt)]
+    T_RETURN    reduce using rule 8 (decl)
+    T_RETURN    [reduce using rule 66 (stmt)]
+    T_PRINT     reduce using rule 8 (decl)
+    T_PRINT     [reduce using rule 66 (stmt)]
+    $default    reduce using rule 8 (decl)
+
+
+state 37
+
+    6 decl: class_decl .
+
+    $default  reduce using rule 6 (decl)
+
+
+state 38
+
+   70 assignment_stmt: IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 70
+
+
+state 39
+
+   75 expression_stmt: IDENTIFIER T_INC . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 71
+
+
+state 40
+
+   76 expression_stmt: IDENTIFIER T_DEC . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 72
+
+
+state 41
+
+   71 assignment_stmt: IDENTIFIER T_ADD_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 73
+
+
+state 42
+
+   72 assignment_stmt: IDENTIFIER T_SUB_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 74
+
+
+state 43
+
+   73 assignment_stmt: IDENTIFIER T_MUL_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 75
+
+
+state 44
+
+   74 assignment_stmt: IDENTIFIER T_DIV_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 76
+
+
+state 45
+
+   77 expression_stmt: T_INC IDENTIFIER . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 77
+
+
+state 46
+
+   78 expression_stmt: T_DEC IDENTIFIER . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 78
+
+
+state 47
+
+   61 stmt_list: stmt_list . stmt
+   69 stmt: T_LBRACE stmt_list . T_RBRACE
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 79
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 48
+
+  104 class_decl: T_CLASS IDENTIFIER . T_LBRACE class_body T_RBRACE
+
+    T_LBRACE  shift, and go to state 86
+
+
+state 49
+
+   96 conditional_decl: T_IF T_LPAREN . expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+   97                 | T_IF T_LPAREN . expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN . expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 87
+
+
+state 50
+
+   81 loop_decl: T_FOR T_LPAREN . for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    IDENTIFIER  shift, and go to state 88
+    T_INT       shift, and go to state 8
+    T_DOUBLE    shift, and go to state 9
+    T_STRING    shift, and go to state 10
+    T_BOOL      shift, and go to state 11
+
+    basic_type  go to state 89
+    for_init    go to state 90
+
+
+state 51
+
+   82 loop_decl: T_WHILE T_LPAREN . expr T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 91
+
+
+state 52
+
+   83 loop_decl: T_DO T_LBRACE . stmt_list T_RBRACE T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 92
+
+
+state 53
+
+   24 expr: IDENTIFIER .
+   46     | IDENTIFIER . T_INC
+   47     | IDENTIFIER . T_DEC
+
+    T_INC  shift, and go to state 93
+    T_DEC  shift, and go to state 94
+
+    $default  reduce using rule 24 (expr)
+
+
+state 54
+
+   23 expr: D_NUMBER .
+
+    $default  reduce using rule 23 (expr)
+
+
+state 55
+
+   22 expr: INT_NUMBER .
+
+    $default  reduce using rule 22 (expr)
+
+
+state 56
+
+   25 expr: STRING_LITERAL .
+
+    $default  reduce using rule 25 (expr)
+
+
+state 57
+
+   44 expr: T_NOT . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 95
+
+
+state 58
+
+   48 expr: T_INC . IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 96
+
+
+state 59
+
+   49 expr: T_DEC . IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 97
+
+
+state 60
+
+   80 return_stmt: T_RETURN T_SEMICOLON .
+
+    $default  reduce using rule 80 (return_stmt)
+
+
+state 61
+
+   45 expr: T_LPAREN . expr T_RPAREN
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 98
+
+
+state 62
+
+   26 expr: T_TRUE .
+
+    $default  reduce using rule 26 (expr)
+
+
+state 63
+
+   27 expr: T_FALSE .
+
+    $default  reduce using rule 27 (expr)
+
+
+state 64
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   79 return_stmt: T_RETURN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 113
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 65
+
+   67 stmt: T_PRINT T_LPAREN . expr T_RPAREN T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 116
+
+
+state 66
+
+   13 var_decl: var_mod_with_type basic_type . IDENTIFIER T_ASSIGN expr T_SEMICOLON
+  100 array_decl: var_mod_with_type basic_type . IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 117
+
+
+state 67
+
+   14 var_decl: var_mod_without_type IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+   99 array_decl: var_mod_without_type IDENTIFIER . T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 118
+
+
+state 68
+
+   11 var_decl: basic_type IDENTIFIER . T_SEMICOLON
+   12         | basic_type IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+   51 func_decl: basic_type IDENTIFIER . T_LPAREN param_list T_RPAREN T_ARROW expr T_SEMICOLON
+
+    T_ASSIGN     shift, and go to state 119
+    T_SEMICOLON  shift, and go to state 120
+    T_LPAREN     shift, and go to state 121
+
+
+state 69
+
+   50 func_decl: return_type IDENTIFIER . T_LPAREN param_list T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_LPAREN  shift, and go to state 122
+
+
+state 70
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   70 assignment_stmt: IDENTIFIER T_ASSIGN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 123
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 71
+
+   75 expression_stmt: IDENTIFIER T_INC T_SEMICOLON .
+
+    $default  reduce using rule 75 (expression_stmt)
+
+
+state 72
+
+   76 expression_stmt: IDENTIFIER T_DEC T_SEMICOLON .
+
+    $default  reduce using rule 76 (expression_stmt)
+
+
+state 73
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   71 assignment_stmt: IDENTIFIER T_ADD_ASSIGN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 124
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 74
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   72 assignment_stmt: IDENTIFIER T_SUB_ASSIGN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 125
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 75
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   73 assignment_stmt: IDENTIFIER T_MUL_ASSIGN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 126
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 76
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   74 assignment_stmt: IDENTIFIER T_DIV_ASSIGN expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 127
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 77
+
+   77 expression_stmt: T_INC IDENTIFIER T_SEMICOLON .
+
+    $default  reduce using rule 77 (expression_stmt)
+
+
+state 78
+
+   78 expression_stmt: T_DEC IDENTIFIER T_SEMICOLON .
+
+    $default  reduce using rule 78 (expression_stmt)
+
+
+state 79
+
+   69 stmt: T_LBRACE stmt_list T_RBRACE .
+
+    $default  reduce using rule 69 (stmt)
+
+
+state 80
+
+  100 array_decl: var_mod_with_type . basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    basic_type  go to state 128
+
+
+state 81
+
+   99 array_decl: var_mod_without_type . IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 129
+
+
+state 82
+
+   61 stmt_list: stmt_list stmt .
+
+    $default  reduce using rule 61 (stmt_list)
+
+
+state 83
+
+   64 stmt: loop_decl .
+
+    $default  reduce using rule 64 (stmt)
+
+
+state 84
+
+   65 stmt: conditional_decl .
+
+    $default  reduce using rule 65 (stmt)
+
+
+state 85
+
+   66 stmt: array_decl .
+
+    $default  reduce using rule 66 (stmt)
+
+
+state 86
+
+  104 class_decl: T_CLASS IDENTIFIER T_LBRACE . class_body T_RBRACE
+
+    $default  reduce using rule 105 (class_body)
+
+    class_body  go to state 130
+
+
+state 87
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   96 conditional_decl: T_IF T_LPAREN expr . T_RPAREN T_LBRACE stmt_list T_RBRACE
+   97                 | T_IF T_LPAREN expr . T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr . T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_RPAREN   shift, and go to state 131
+    T_LBRACK   shift, and go to state 115
+
+
+state 88
+
+   85 for_init: IDENTIFIER . T_ASSIGN expr
+
+    T_ASSIGN  shift, and go to state 132
+
+
+state 89
+
+   84 for_init: basic_type . IDENTIFIER T_ASSIGN expr
+
+    IDENTIFIER  shift, and go to state 133
+
+
+state 90
+
+   81 loop_decl: T_FOR T_LPAREN for_init . T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_SEMICOLON  shift, and go to state 134
+
+
+state 91
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   82 loop_decl: T_WHILE T_LPAREN expr . T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_RPAREN   shift, and go to state 135
+    T_LBRACK   shift, and go to state 115
+
+
+state 92
+
+   61 stmt_list: stmt_list . stmt
+   83 loop_decl: T_DO T_LBRACE stmt_list . T_RBRACE T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 136
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 93
+
+   46 expr: IDENTIFIER T_INC .
+
+    $default  reduce using rule 46 (expr)
+
+
+state 94
+
+   47 expr: IDENTIFIER T_DEC .
+
+    $default  reduce using rule 47 (expr)
+
+
+state 95
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   44     | T_NOT expr .
+
+    T_DOT     shift, and go to state 114
+    T_LBRACK  shift, and go to state 115
+
+    $default  reduce using rule 44 (expr)
+
+
+state 96
+
+   48 expr: T_INC IDENTIFIER .
+
+    $default  reduce using rule 48 (expr)
+
+
+state 97
+
+   49 expr: T_DEC IDENTIFIER .
+
+    $default  reduce using rule 49 (expr)
+
+
+state 98
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   45     | T_LPAREN expr . T_RPAREN
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_RPAREN   shift, and go to state 137
+    T_LBRACK   shift, and go to state 115
+
+
+state 99
+
+   28 expr: expr T_PLUS . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 138
+
+
+state 100
+
+   29 expr: expr T_MINUS . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 139
+
+
+state 101
+
+   30 expr: expr T_MUL . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 140
+
+
+state 102
+
+   31 expr: expr T_DIV . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 141
+
+
+state 103
+
+   32 expr: expr T_MOD . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 142
+
+
+state 104
+
+   33 expr: expr T_INT_DIV . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 143
+
+
+state 105
+
+   36 expr: expr T_EQ . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 144
+
+
+state 106
+
+   37 expr: expr T_NEQ . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 145
+
+
+state 107
+
+   40 expr: expr T_LT . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 146
+
+
+state 108
+
+   41 expr: expr T_GT . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 147
+
+
+state 109
+
+   38 expr: expr T_LE . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 148
+
+
+state 110
+
+   39 expr: expr T_GE . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 149
+
+
+state 111
+
+   42 expr: expr T_AND . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 150
+
+
+state 112
+
+   43 expr: expr T_OR . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 151
+
+
+state 113
+
+   79 return_stmt: T_RETURN expr T_SEMICOLON .
+
+    $default  reduce using rule 79 (return_stmt)
+
+
+state 114
+
+   34 expr: expr T_DOT . IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 152
+
+
+state 115
+
+   35 expr: expr T_LBRACK . expr T_RBRACK
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 153
+
+
+state 116
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   67 stmt: T_PRINT T_LPAREN expr . T_RPAREN T_SEMICOLON
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_RPAREN   shift, and go to state 154
+    T_LBRACK   shift, and go to state 115
+
+
+state 117
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER . T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 155
+
+
+state 118
+
+   14 var_decl: var_mod_without_type IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN . T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_LBRACK        shift, and go to state 156
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 157
+
+
+state 119
+
+   12 var_decl: basic_type IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 158
+
+
+state 120
+
+   11 var_decl: basic_type IDENTIFIER T_SEMICOLON .
+
+    $default  reduce using rule 11 (var_decl)
+
+
+state 121
+
+   51 func_decl: basic_type IDENTIFIER T_LPAREN . param_list T_RPAREN T_ARROW expr T_SEMICOLON
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    $default  reduce using rule 54 (param_list)
+
+    basic_type            go to state 159
+    param_list            go to state 160
+    param_list_non_empty  go to state 161
+
+
+state 122
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN . param_list T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    $default  reduce using rule 54 (param_list)
+
+    basic_type            go to state 159
+    param_list            go to state 162
+    param_list_non_empty  go to state 161
+
+
+state 123
+
+   70 assignment_stmt: IDENTIFIER T_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 70 (assignment_stmt)
+
+
+state 124
+
+   71 assignment_stmt: IDENTIFIER T_ADD_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 71 (assignment_stmt)
+
+
+state 125
+
+   72 assignment_stmt: IDENTIFIER T_SUB_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 72 (assignment_stmt)
+
+
+state 126
+
+   73 assignment_stmt: IDENTIFIER T_MUL_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 73 (assignment_stmt)
+
+
+state 127
+
+   74 assignment_stmt: IDENTIFIER T_DIV_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 74 (assignment_stmt)
+
+
+state 128
+
+  100 array_decl: var_mod_with_type basic_type . IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 163
+
+
+state 129
+
+   99 array_decl: var_mod_without_type IDENTIFIER . T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 164
+
+
+state 130
+
+  104 class_decl: T_CLASS IDENTIFIER T_LBRACE class_body . T_RBRACE
+  106 class_body: class_body . class_member
+
+    T_RBRACE  shift, and go to state 165
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+    T_VOID    shift, and go to state 12
+    T_VAR     shift, and go to state 13
+    T_CONST   shift, and go to state 14
+    T_FINAL   shift, and go to state 15
+
+    var_decl              go to state 166
+    var_mod_with_type     go to state 167
+    var_mod_without_type  go to state 168
+    basic_type            go to state 27
+    func_decl             go to state 169
+    return_type           go to state 29
+    class_member          go to state 170
+
+
+state 131
+
+   96 conditional_decl: T_IF T_LPAREN expr T_RPAREN . T_LBRACE stmt_list T_RBRACE
+   97                 | T_IF T_LPAREN expr T_RPAREN . T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN . T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl
+
+    T_LBRACE  shift, and go to state 171
+
+
+state 132
+
+   85 for_init: IDENTIFIER T_ASSIGN . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 172
+
+
+state 133
+
+   84 for_init: basic_type IDENTIFIER . T_ASSIGN expr
+
+    T_ASSIGN  shift, and go to state 173
+
+
+state 134
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON . for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr      go to state 174
+    for_cond  go to state 175
+
+
+state 135
+
+   82 loop_decl: T_WHILE T_LPAREN expr T_RPAREN . T_LBRACE stmt_list T_RBRACE
+
+    T_LBRACE  shift, and go to state 176
+
+
+state 136
+
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE . T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    T_WHILE  shift, and go to state 177
+
+
+state 137
+
+   45 expr: T_LPAREN expr T_RPAREN .
+
+    $default  reduce using rule 45 (expr)
+
+
+state 138
+
+   28 expr: expr . T_PLUS expr
+   28     | expr T_PLUS expr .
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 28 (expr)
+
+
+state 139
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   29     | expr T_MINUS expr .
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 29 (expr)
+
+
+state 140
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   30     | expr T_MUL expr .
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_DOT     shift, and go to state 114
+    T_LBRACK  shift, and go to state 115
+
+    $default  reduce using rule 30 (expr)
+
+
+state 141
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   31     | expr T_DIV expr .
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_DOT     shift, and go to state 114
+    T_LBRACK  shift, and go to state 115
+
+    $default  reduce using rule 31 (expr)
+
+
+state 142
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   32     | expr T_MOD expr .
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_DOT     shift, and go to state 114
+    T_LBRACK  shift, and go to state 115
+
+    $default  reduce using rule 32 (expr)
+
+
+state 143
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   33     | expr T_INT_DIV expr .
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_DOT     shift, and go to state 114
+    T_LBRACK  shift, and go to state 115
+
+    $default  reduce using rule 33 (expr)
+
+
+state 144
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   36     | expr T_EQ expr .
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 36 (expr)
+
+
+state 145
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   37     | expr T_NEQ expr .
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 37 (expr)
+
+
+state 146
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   40     | expr T_LT expr .
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 40 (expr)
+
+
+state 147
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   41     | expr T_GT expr .
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 41 (expr)
+
+
+state 148
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   38     | expr T_LE expr .
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 38 (expr)
+
+
+state 149
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   39     | expr T_GE expr .
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 39 (expr)
+
+
+state 150
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   42     | expr T_AND expr .
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 42 (expr)
+
+
+state 151
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   43     | expr T_OR expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 43 (expr)
+
+
+state 152
+
+   34 expr: expr T_DOT IDENTIFIER .
+
+    $default  reduce using rule 34 (expr)
+
+
+state 153
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   35     | expr T_LBRACK expr . T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+    T_RBRACK   shift, and go to state 178
+
+
+state 154
+
+   67 stmt: T_PRINT T_LPAREN expr T_RPAREN . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 179
+
+
+state 155
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN . T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_LBRACK        shift, and go to state 180
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 181
+
+
+state 156
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN T_LBRACK . array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    $default  reduce using rule 101 (array_elements)
+
+    expr            go to state 182
+    array_elements  go to state 183
+
+
+state 157
+
+   14 var_decl: var_mod_without_type IDENTIFIER T_ASSIGN expr . T_SEMICOLON
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 184
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 158
+
+   12 var_decl: basic_type IDENTIFIER T_ASSIGN expr . T_SEMICOLON
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 185
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 159
+
+   56 param_list_non_empty: basic_type . IDENTIFIER
+   57                     | basic_type . IDENTIFIER T_QMARK
+
+    IDENTIFIER  shift, and go to state 186
+
+
+state 160
+
+   51 func_decl: basic_type IDENTIFIER T_LPAREN param_list . T_RPAREN T_ARROW expr T_SEMICOLON
+
+    T_RPAREN  shift, and go to state 187
+
+
+state 161
+
+   55 param_list: param_list_non_empty .
+   58 param_list_non_empty: param_list_non_empty . T_COMMA basic_type IDENTIFIER
+   59                     | param_list_non_empty . T_COMMA basic_type IDENTIFIER T_QMARK
+
+    T_COMMA  shift, and go to state 188
+
+    $default  reduce using rule 55 (param_list)
+
+
+state 162
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list . T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_RPAREN  shift, and go to state 189
+
+
+state 163
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER . T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 190
+
+
+state 164
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN . T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_LBRACK  shift, and go to state 156
+
+
+state 165
+
+  104 class_decl: T_CLASS IDENTIFIER T_LBRACE class_body T_RBRACE .
+
+    $default  reduce using rule 104 (class_decl)
+
+
+state 166
+
+  107 class_member: var_decl .
+
+    $default  reduce using rule 107 (class_member)
+
+
+state 167
+
+   13 var_decl: var_mod_with_type . basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    basic_type  go to state 191
+
+
+state 168
+
+   14 var_decl: var_mod_without_type . IDENTIFIER T_ASSIGN expr T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 192
+
+
+state 169
+
+  108 class_member: func_decl .
+
+    $default  reduce using rule 108 (class_member)
+
+
+state 170
+
+  106 class_body: class_body class_member .
+
+    $default  reduce using rule 106 (class_body)
+
+
+state 171
+
+   96 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE . stmt_list T_RBRACE
+   97                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE . stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE . stmt_list T_RBRACE T_ELSE conditional_decl
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 193
+
+
+state 172
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   85 for_init: IDENTIFIER T_ASSIGN expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 85 (for_init)
+
+
+state 173
+
+   84 for_init: basic_type IDENTIFIER T_ASSIGN . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 194
+
+
+state 174
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   86 for_cond: expr . T_LT expr
+   87         | expr . T_GT expr
+   88         | expr . T_LE expr
+   89         | expr . T_GE expr
+   90         | expr . T_EQ expr
+   91         | expr . T_NEQ expr
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 195
+    T_NEQ      shift, and go to state 196
+    T_LT       shift, and go to state 197
+    T_GT       shift, and go to state 198
+    T_LE       shift, and go to state 199
+    T_GE       shift, and go to state 200
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+
+state 175
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond . T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_SEMICOLON  shift, and go to state 201
+
+
+state 176
+
+   82 loop_decl: T_WHILE T_LPAREN expr T_RPAREN T_LBRACE . stmt_list T_RBRACE
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 202
+
+
+state 177
+
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE T_WHILE . T_LPAREN expr T_RPAREN T_SEMICOLON
+
+    T_LPAREN  shift, and go to state 203
+
+
+state 178
+
+   35 expr: expr T_LBRACK expr T_RBRACK .
+
+    $default  reduce using rule 35 (expr)
+
+
+state 179
+
+   67 stmt: T_PRINT T_LPAREN expr T_RPAREN T_SEMICOLON .
+
+    $default  reduce using rule 67 (stmt)
+
+
+state 180
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN T_LBRACK . array_elements T_RBRACK T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    $default  reduce using rule 101 (array_elements)
+
+    expr            go to state 182
+    array_elements  go to state 204
+
+
+state 181
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN expr . T_SEMICOLON
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 205
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 182
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+  102 array_elements: expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 102 (array_elements)
+
+
+state 183
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN T_LBRACK array_elements . T_RBRACK T_SEMICOLON
+  103 array_elements: array_elements . T_COMMA expr
+
+    T_COMMA   shift, and go to state 206
+    T_RBRACK  shift, and go to state 207
+
+
+state 184
+
+   14 var_decl: var_mod_without_type IDENTIFIER T_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 14 (var_decl)
+
+
+state 185
+
+   12 var_decl: basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 12 (var_decl)
+
+
+state 186
+
+   56 param_list_non_empty: basic_type IDENTIFIER .
+   57                     | basic_type IDENTIFIER . T_QMARK
+
+    T_QMARK  shift, and go to state 208
+
+    $default  reduce using rule 56 (param_list_non_empty)
+
+
+state 187
+
+   51 func_decl: basic_type IDENTIFIER T_LPAREN param_list T_RPAREN . T_ARROW expr T_SEMICOLON
+
+    T_ARROW  shift, and go to state 209
+
+
+state 188
+
+   58 param_list_non_empty: param_list_non_empty T_COMMA . basic_type IDENTIFIER
+   59                     | param_list_non_empty T_COMMA . basic_type IDENTIFIER T_QMARK
+
+    T_INT     shift, and go to state 8
+    T_DOUBLE  shift, and go to state 9
+    T_STRING  shift, and go to state 10
+    T_BOOL    shift, and go to state 11
+
+    basic_type  go to state 210
+
+
+state 189
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list T_RPAREN . T_LBRACE stmt_list T_RBRACE
+
+    T_LBRACE  shift, and go to state 211
+
+
+state 190
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN . T_LBRACK array_elements T_RBRACK T_SEMICOLON
+
+    T_LBRACK  shift, and go to state 180
+
+
+state 191
+
+   13 var_decl: var_mod_with_type basic_type . IDENTIFIER T_ASSIGN expr T_SEMICOLON
+
+    IDENTIFIER  shift, and go to state 212
+
+
+state 192
+
+   14 var_decl: var_mod_without_type IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 213
+
+
+state 193
+
+   61 stmt_list: stmt_list . stmt
+   96 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list . T_RBRACE
+   97                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list . T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list . T_RBRACE T_ELSE conditional_decl
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 214
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 194
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   84 for_init: basic_type IDENTIFIER T_ASSIGN expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 84 (for_init)
+
+
+state 195
+
+   36 expr: expr T_EQ . expr
+   90 for_cond: expr T_EQ . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 215
+
+
+state 196
+
+   37 expr: expr T_NEQ . expr
+   91 for_cond: expr T_NEQ . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 216
+
+
+state 197
+
+   40 expr: expr T_LT . expr
+   86 for_cond: expr T_LT . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 217
+
+
+state 198
+
+   41 expr: expr T_GT . expr
+   87 for_cond: expr T_GT . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 218
+
+
+state 199
+
+   38 expr: expr T_LE . expr
+   88 for_cond: expr T_LE . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 219
+
+
+state 200
+
+   39 expr: expr T_GE . expr
+   89 for_cond: expr T_GE . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 220
+
+
+state 201
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON . for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    IDENTIFIER  shift, and go to state 221
+    T_INC       shift, and go to state 222
+    T_DEC       shift, and go to state 223
+
+    for_iter  go to state 224
+
+
+state 202
+
+   61 stmt_list: stmt_list . stmt
+   82 loop_decl: T_WHILE T_LPAREN expr T_RPAREN T_LBRACE stmt_list . T_RBRACE
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 225
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 203
+
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN . expr T_RPAREN T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 226
+
+
+state 204
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements . T_RBRACK T_SEMICOLON
+  103 array_elements: array_elements . T_COMMA expr
+
+    T_COMMA   shift, and go to state 206
+    T_RBRACK  shift, and go to state 227
+
+
+state 205
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN expr T_SEMICOLON .
+
+    $default  reduce using rule 13 (var_decl)
+
+
+state 206
+
+  103 array_elements: array_elements T_COMMA . expr
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 228
+
+
+state 207
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 229
+
+
+state 208
+
+   57 param_list_non_empty: basic_type IDENTIFIER T_QMARK .
+
+    $default  reduce using rule 57 (param_list_non_empty)
+
+
+state 209
+
+   51 func_decl: basic_type IDENTIFIER T_LPAREN param_list T_RPAREN T_ARROW . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 230
+
+
+state 210
+
+   58 param_list_non_empty: param_list_non_empty T_COMMA basic_type . IDENTIFIER
+   59                     | param_list_non_empty T_COMMA basic_type . IDENTIFIER T_QMARK
+
+    IDENTIFIER  shift, and go to state 231
+
+
+state 211
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list T_RPAREN T_LBRACE . stmt_list T_RBRACE
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 232
+
+
+state 212
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER . T_ASSIGN expr T_SEMICOLON
+
+    T_ASSIGN  shift, and go to state 233
+
+
+state 213
+
+   14 var_decl: var_mod_without_type IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 157
+
+
+state 214
+
+   96 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE .
+   97                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE . T_ELSE T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE . T_ELSE conditional_decl
+
+    T_ELSE  shift, and go to state 234
+
+    $default  reduce using rule 96 (conditional_decl)
+
+
+state 215
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   36     | expr T_EQ expr .
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   90 for_cond: expr T_EQ expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 90 (for_cond)
+    $default     reduce using rule 36 (expr)
+
+
+state 216
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   37     | expr T_NEQ expr .
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   91 for_cond: expr T_NEQ expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 91 (for_cond)
+    $default     reduce using rule 37 (expr)
+
+
+state 217
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   40     | expr T_LT expr .
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   86 for_cond: expr T_LT expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 86 (for_cond)
+    $default     reduce using rule 40 (expr)
+
+
+state 218
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   41     | expr T_GT expr .
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   87 for_cond: expr T_GT expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 87 (for_cond)
+    $default     reduce using rule 41 (expr)
+
+
+state 219
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   38     | expr T_LE expr .
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   88 for_cond: expr T_LE expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 88 (for_cond)
+    $default     reduce using rule 38 (expr)
+
+
+state 220
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   39     | expr T_GE expr .
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   89 for_cond: expr T_GE expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    T_SEMICOLON  reduce using rule 89 (for_cond)
+    $default     reduce using rule 39 (expr)
+
+
+state 221
+
+   92 for_iter: IDENTIFIER . T_INC
+   93         | IDENTIFIER . T_DEC
+
+    T_INC  shift, and go to state 235
+    T_DEC  shift, and go to state 236
+
+
+state 222
+
+   94 for_iter: T_INC . IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 237
+
+
+state 223
+
+   95 for_iter: T_DEC . IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 238
+
+
+state 224
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter . T_RPAREN T_LBRACE stmt_list T_RBRACE
+
+    T_RPAREN  shift, and go to state 239
+
+
+state 225
+
+   82 loop_decl: T_WHILE T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE .
+
+    $default  reduce using rule 82 (loop_decl)
+
+
+state 226
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN expr . T_RPAREN T_SEMICOLON
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_RPAREN   shift, and go to state 240
+    T_LBRACK   shift, and go to state 115
+
+
+state 227
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 241
+
+
+state 228
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+  103 array_elements: array_elements T_COMMA expr .
+
+    T_PLUS     shift, and go to state 99
+    T_MINUS    shift, and go to state 100
+    T_MUL      shift, and go to state 101
+    T_DIV      shift, and go to state 102
+    T_MOD      shift, and go to state 103
+    T_INT_DIV  shift, and go to state 104
+    T_EQ       shift, and go to state 105
+    T_NEQ      shift, and go to state 106
+    T_LT       shift, and go to state 107
+    T_GT       shift, and go to state 108
+    T_LE       shift, and go to state 109
+    T_GE       shift, and go to state 110
+    T_AND      shift, and go to state 111
+    T_OR       shift, and go to state 112
+    T_DOT      shift, and go to state 114
+    T_LBRACK   shift, and go to state 115
+
+    $default  reduce using rule 103 (array_elements)
+
+
+state 229
+
+   99 array_decl: var_mod_without_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON .
+
+    $default  reduce using rule 99 (array_decl)
+
+
+state 230
+
+   28 expr: expr . T_PLUS expr
+   29     | expr . T_MINUS expr
+   30     | expr . T_MUL expr
+   31     | expr . T_DIV expr
+   32     | expr . T_MOD expr
+   33     | expr . T_INT_DIV expr
+   34     | expr . T_DOT IDENTIFIER
+   35     | expr . T_LBRACK expr T_RBRACK
+   36     | expr . T_EQ expr
+   37     | expr . T_NEQ expr
+   38     | expr . T_LE expr
+   39     | expr . T_GE expr
+   40     | expr . T_LT expr
+   41     | expr . T_GT expr
+   42     | expr . T_AND expr
+   43     | expr . T_OR expr
+   51 func_decl: basic_type IDENTIFIER T_LPAREN param_list T_RPAREN T_ARROW expr . T_SEMICOLON
+
+    T_PLUS       shift, and go to state 99
+    T_MINUS      shift, and go to state 100
+    T_MUL        shift, and go to state 101
+    T_DIV        shift, and go to state 102
+    T_MOD        shift, and go to state 103
+    T_INT_DIV    shift, and go to state 104
+    T_EQ         shift, and go to state 105
+    T_NEQ        shift, and go to state 106
+    T_LT         shift, and go to state 107
+    T_GT         shift, and go to state 108
+    T_LE         shift, and go to state 109
+    T_GE         shift, and go to state 110
+    T_AND        shift, and go to state 111
+    T_OR         shift, and go to state 112
+    T_SEMICOLON  shift, and go to state 242
+    T_DOT        shift, and go to state 114
+    T_LBRACK     shift, and go to state 115
+
+
+state 231
+
+   58 param_list_non_empty: param_list_non_empty T_COMMA basic_type IDENTIFIER .
+   59                     | param_list_non_empty T_COMMA basic_type IDENTIFIER . T_QMARK
+
+    T_QMARK  shift, and go to state 243
+
+    $default  reduce using rule 58 (param_list_non_empty)
+
+
+state 232
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list T_RPAREN T_LBRACE stmt_list . T_RBRACE
+   61 stmt_list: stmt_list . stmt
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 244
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 233
+
+   13 var_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN . expr T_SEMICOLON
+
+    IDENTIFIER      shift, and go to state 53
+    D_NUMBER        shift, and go to state 54
+    INT_NUMBER      shift, and go to state 55
+    STRING_LITERAL  shift, and go to state 56
+    T_NOT           shift, and go to state 57
+    T_INC           shift, and go to state 58
+    T_DEC           shift, and go to state 59
+    T_LPAREN        shift, and go to state 61
+    T_TRUE          shift, and go to state 62
+    T_FALSE         shift, and go to state 63
+
+    expr  go to state 181
+
+
+state 234
+
+   97 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE . T_LBRACE stmt_list T_RBRACE
+   98                 | T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE . conditional_decl
+
+    T_LBRACE  shift, and go to state 245
+    T_IF      shift, and go to state 17
+
+    conditional_decl  go to state 246
+
+
+state 235
+
+   92 for_iter: IDENTIFIER T_INC .
+
+    $default  reduce using rule 92 (for_iter)
+
+
+state 236
+
+   93 for_iter: IDENTIFIER T_DEC .
+
+    $default  reduce using rule 93 (for_iter)
+
+
+state 237
+
+   94 for_iter: T_INC IDENTIFIER .
+
+    $default  reduce using rule 94 (for_iter)
+
+
+state 238
+
+   95 for_iter: T_DEC IDENTIFIER .
+
+    $default  reduce using rule 95 (for_iter)
+
+
+state 239
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN . T_LBRACE stmt_list T_RBRACE
+
+    T_LBRACE  shift, and go to state 247
+
+
+state 240
+
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN expr T_RPAREN . T_SEMICOLON
+
+    T_SEMICOLON  shift, and go to state 248
+
+
+state 241
+
+  100 array_decl: var_mod_with_type basic_type IDENTIFIER T_ASSIGN T_LBRACK array_elements T_RBRACK T_SEMICOLON .
+
+    $default  reduce using rule 100 (array_decl)
+
+
+state 242
+
+   51 func_decl: basic_type IDENTIFIER T_LPAREN param_list T_RPAREN T_ARROW expr T_SEMICOLON .
+
+    $default  reduce using rule 51 (func_decl)
+
+
+state 243
+
+   59 param_list_non_empty: param_list_non_empty T_COMMA basic_type IDENTIFIER T_QMARK .
+
+    $default  reduce using rule 59 (param_list_non_empty)
+
+
+state 244
+
+   50 func_decl: return_type IDENTIFIER T_LPAREN param_list T_RPAREN T_LBRACE stmt_list T_RBRACE .
+
+    $default  reduce using rule 50 (func_decl)
+
+
+state 245
+
+   97 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE . stmt_list T_RBRACE
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 249
+
+
+state 246
+
+   98 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE conditional_decl .
+
+    $default  reduce using rule 98 (conditional_decl)
+
+
+state 247
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE . stmt_list T_RBRACE
+
+    $default  reduce using rule 60 (stmt_list)
+
+    stmt_list  go to state 250
+
+
+state 248
+
+   83 loop_decl: T_DO T_LBRACE stmt_list T_RBRACE T_WHILE T_LPAREN expr T_RPAREN T_SEMICOLON .
+
+    $default  reduce using rule 83 (loop_decl)
+
+
+state 249
+
+   61 stmt_list: stmt_list . stmt
+   97 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list . T_RBRACE
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 251
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 250
+
+   61 stmt_list: stmt_list . stmt
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list . T_RBRACE
+
+    IDENTIFIER  shift, and go to state 4
+    T_INC       shift, and go to state 5
+    T_DEC       shift, and go to state 6
+    T_LBRACE    shift, and go to state 7
+    T_RBRACE    shift, and go to state 252
+    T_VAR       shift, and go to state 13
+    T_CONST     shift, and go to state 14
+    T_FINAL     shift, and go to state 15
+    T_IF        shift, and go to state 17
+    T_FOR       shift, and go to state 18
+    T_WHILE     shift, and go to state 19
+    T_DO        shift, and go to state 20
+    T_RETURN    shift, and go to state 21
+    T_PRINT     shift, and go to state 22
+
+    var_mod_with_type     go to state 80
+    var_mod_without_type  go to state 81
+    stmt                  go to state 82
+    assignment_stmt       go to state 31
+    expression_stmt       go to state 32
+    return_stmt           go to state 33
+    loop_decl             go to state 83
+    conditional_decl      go to state 84
+    array_decl            go to state 85
+
+
+state 251
+
+   97 conditional_decl: T_IF T_LPAREN expr T_RPAREN T_LBRACE stmt_list T_RBRACE T_ELSE T_LBRACE stmt_list T_RBRACE .
+
+    $default  reduce using rule 97 (conditional_decl)
+
+
+state 252
+
+   81 loop_decl: T_FOR T_LPAREN for_init T_SEMICOLON for_cond T_SEMICOLON for_iter T_RPAREN T_LBRACE stmt_list T_RBRACE .
+
+    $default  reduce using rule 81 (loop_decl)
